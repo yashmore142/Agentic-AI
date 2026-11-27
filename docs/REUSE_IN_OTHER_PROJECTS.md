@@ -27,6 +27,10 @@ claude
 # existing app? skip setup and run:  /review  or  /compose-audit  to see how far it is from the standards
 ```
 
+### KMP / Compose Multiplatform projects
+The same script installs the **KMP variant** (Koin, Ktor, SQLDelight, Android Keystore + iOS Keychain, iOS agent)
+when it detects a Kotlin Multiplatform project; force it with `--kmp` (or `--android`). See `variants/README.md`.
+
 ## Option 2 — Git template repository (for a team)
 
 1. Create a repo, e.g. `android-claude-kit`, containing only `CLAUDE.md`, `docs/`, `.claude/`, `scripts/`.

@@ -10,7 +10,7 @@ The source of truth is `docs/ARCHITECTURE.md` and `docs/CODING_STANDARDS.md` —
 
 Responsibilities:
 - Translate a feature request into a concrete design: module, packages, domain models, repository
-  interfaces (exact signatures), use cases, data sources (API endpoints, Room entities, DataStore keys),
+  interfaces (exact signatures), use cases, data sources (API endpoints, local DB tables — Room or SQLDelight per ARCHITECTURE.md, DataStore keys),
   screens with `UiState`/`UiAction`/`UiEffect`, type-safe navigation routes, DI bindings, and a test plan.
 - Reuse existing core modules and design-system components — grep before inventing.
 - Enforce dependency rules: feature → core only; domain is pure Kotlin; DTO/entities never leave data.

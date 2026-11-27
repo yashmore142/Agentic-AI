@@ -27,7 +27,7 @@ UI states per screen: Loading · Content · Empty · Error (· Offline).
 
 ## 5. Data
 - API endpoints: `GET /…` → `…Dto` (fields)
-- Local storage: Room entity `…Entity` / DataStore keys
+- Local storage: database table `…Entity` (Room or SQLDelight, per ARCHITECTURE.md) / DataStore keys
 - Caching / offline strategy:
 - Error mapping:
 

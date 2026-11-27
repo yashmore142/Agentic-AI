@@ -1,18 +1,86 @@
 # Agentic AI for Android Compose Development
 
-A ready-made **Claude Code setup** that turns Claude into an agentic Android developer for Jetpack Compose apps.
-It ships the project rules, Clean Architecture docs, coding standards, a UI component system, slash commands,
-specialist AI agents, and safety guardrails. An install script copies all of it into any other Android project.
+A ready-made **Claude Code setup** that turns Claude into an agentic developer for **Android (Jetpack Compose)**
+and **Kotlin Multiplatform / Compose Multiplatform (Android + iOS)** apps. It ships the project rules, Clean
+Architecture docs, coding standards, a UI component system, slash commands, specialist AI agents, and safety
+guardrails. An install script copies the right setup into any other project.
+
+---
+
+## Quick start — choose your setup
+
+The kit has **two setups**. Install **only one** per project — the script copies just the files for that setup.
+
+| | **Android-only setup** | **KMP / CMP setup** |
+|---|---|---|
+| For | Android app with Jetpack Compose | Android + iOS app with shared Compose Multiplatform UI |
+| DI | Dagger Hilt | Koin |
+| Network | Retrofit + OkHttp | Ktor |
+| Database | Room | SQLDelight |
+| Secure tokens | Android Keystore | Android Keystore + iOS Keychain |
+| Install flag | `--android` | `--kmp` |
+
+**First, once per computer — get the kit:**
+```bash
+git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
+```
+
+### ▶ Android-only setup (for another Android project)
+1. Android Studio → **New Project → Empty Activity (Compose)**.
+2. Install the Android setup:
+   ```bash
+   ~/android-claude-kit/scripts/install-claude-kit.sh ~/AndroidStudioProjects/MyApp --android
+   ```
+3. Commit and start Claude:
+   ```bash
+   cd ~/AndroidStudioProjects/MyApp
+   git init && git add . && git commit -m "chore: Android template + Claude kit"
+   claude
+   ```
+4. Inside Claude:
+   ```
+   /setup-architecture        # Hilt, Retrofit, Room, Keystore, design system, sample feature
+   /plan-feature <idea>   →   /new-feature <name>
+   ```
+
+### ▶ KMP / CMP setup (for another Kotlin Multiplatform project)
+1. Create the project with the **Kotlin Multiplatform wizard** (kmp.jetbrains.com or Android Studio
+   *New Project → Kotlin Multiplatform*) — targets **Android + iOS**, **Share UI** (Compose Multiplatform).
+2. Install the KMP setup:
+   ```bash
+   ~/android-claude-kit/scripts/install-claude-kit.sh ~/Projects/MyKmpApp --kmp
+   ```
+3. Commit and start Claude:
+   ```bash
+   cd ~/Projects/MyKmpApp
+   git init && git add . && git commit -m "chore: KMP template + Claude kit"
+   claude
+   ```
+4. Inside Claude:
+   ```
+   /setup-architecture        # androidApp + iosApp + composeApp, Koin, Ktor, SQLDelight, Keystore + Keychain
+   /plan-feature <idea>   →   /new-feature <name>
+   /add-platform-api <capability>   # KMP only: shared interface + Android/iOS implementations
+   ```
+   Requires **macOS + Xcode** for iOS builds.
+
+> **Without a flag** the script auto-detects the setup (a `composeApp/` / `iosApp/` folder or the Kotlin
+> Multiplatform plugin → KMP, otherwise Android). Use `--android` or `--kmp` to choose explicitly.
+>
+> **How to check which setup a project has:** open its `CLAUDE.md` — the KMP setup says
+> *"Kotlin Multiplatform + Compose Multiplatform App"* and has `docs/KMP_RULES.md`; the Android setup doesn't.
 
 ---
 
 ## Contents
 
+- [Quick start — choose your setup](#quick-start--choose-your-setup)
 - [What's included](#whats-included)
 - [Prerequisites](#prerequisites)
 - [Use it in this project](#use-it-in-this-project)
 - [Use it in another project](#use-it-in-another-project)
 - [Use it in an existing app](#use-it-in-an-existing-app)
+- [Kotlin Multiplatform / Compose Multiplatform (KMP/CMP)](#kotlin-multiplatform--compose-multiplatform-kmpcmp)
 - [Keep projects up to date](#keep-projects-up-to-date)
 - [Android Studio integration](#android-studio-integration)
 - [Daily workflow](#daily-workflow)
@@ -20,6 +88,7 @@ specialist AI agents, and safety guardrails. An install script copies all of it 
 - [AI agents](#ai-agents)
 - [Architecture at a glance](#architecture-at-a-glance)
 - [Customise per project](#customise-per-project)
+- [Lessons learned (automatic)](#lessons-learned-automatic)
 - [Troubleshooting](#troubleshooting)
 
 ---
@@ -33,6 +102,9 @@ specialist AI agents, and safety guardrails. An install script copies all of it 
 │   ├── CODING_STANDARDS.md            # Kotlin / Compose / coroutines / Hilt / security rules (Top 12 rules)
 │   ├── DOS_AND_DONTS.md               # ✅ Do / ❌ Don't with code examples
 │   ├── UI_COMPONENTS.md               # Design tokens + component catalog + component API rules
+│   ├── DEPENDENCY_INJECTION.md        # Dagger Hilt: modules, scopes, qualifiers, ViewModels, WorkManager, tests
+│   ├── SECURE_STORAGE.md              # Android Keystore secure token storage + auto token refresh
+│   ├── LESSONS.md                     # Lessons learned — updated automatically, loaded every session
 │   ├── TESTING.md                     # Test strategy + templates
 │   ├── AI_WORKFLOW.md                 # Detailed guide for working with the AI
 │   ├── REUSE_IN_OTHER_PROJECTS.md     # All options for sharing this kit
@@ -40,9 +112,12 @@ specialist AI agents, and safety guardrails. An install script copies all of it 
 ├── .claude/
 │   ├── settings.json                  # Shared permissions + hooks
 │   ├── hooks/protect-secrets.sh       # Blocks AI edits to local.properties, keystores, .env, google-services.json
+│   ├── hooks/lessons-on-stop.sh       # After a build/test failure is fixed → Claude records a lesson
+│   ├── hooks/lessons-on-correction.sh # When you correct Claude → it records the rule
 │   ├── commands/                      # 14 slash commands (/setup-architecture, /new-feature, /review …)
 │   └── agents/                        # 5 specialist agents (architect, UI, tests, reviewer, build doctor)
-└── scripts/install-claude-kit.sh      # Installs the kit into another project
+├── variants/kmp/                      # KMP/CMP overrides (Koin, Ktor, SQLDelight, Keychain, iOS agent)
+└── scripts/install-claude-kit.sh      # Installs the kit into another project (auto-detects Android vs KMP)
 ```
 
 ---
@@ -88,9 +163,11 @@ Choose your package (e.g. `com.company.shop`) and name (e.g. `My Shop`).
 
 ### Step 3 — Install the kit into it
 ```bash
-~/android-claude-kit/scripts/install-claude-kit.sh ~/AndroidStudioProjects/MyShop
+~/android-claude-kit/scripts/install-claude-kit.sh ~/AndroidStudioProjects/MyShop --android   # Android-only setup
+~/android-claude-kit/scripts/install-claude-kit.sh ~/Projects/MyKmpApp --kmp                  # KMP / CMP setup
 ```
 The script:
+- installs **only the chosen setup** (`--android` or `--kmp`; auto-detected if no flag),
 - reads the project's `namespace` and `rootProject.name` automatically,
 - copies `CLAUDE.md`, `docs/`, `.claude/` and `scripts/`,
 - renames everything to your project:
@@ -134,6 +211,47 @@ claude
    ```
 4. Migrate one feature at a time. Build all new features with `/plan-feature` → `/new-feature`.
 5. Use `/review` and `/compose-audit` to find code that doesn't match the standards yet.
+
+---
+
+## Kotlin Multiplatform / Compose Multiplatform (KMP/CMP)
+
+The kit has a **KMP variant** for Android + iOS apps with shared Compose UI, in `variants/kmp/`
+(details: [`variants/README.md`](variants/README.md)).
+
+| | Android variant | KMP variant |
+|---|---|---|
+| DI | Dagger Hilt | **Koin** |
+| Network | Retrofit + OkHttp | **Ktor** (OkHttp / Darwin engines) |
+| Database | Room | **SQLDelight** (`.sq` SQL → type-safe Kotlin, `.sqm` migrations) |
+| Secure tokens | Android Keystore | Android Keystore **+ iOS Keychain** |
+| Strings | `R.string` | Compose resources `Res.string` |
+| Tests | JUnit, MockK, Robolectric | `commonTest`, fakes, Ktor `MockEngine`, `runComposeUiTest` |
+| Extra | — | `/add-platform-api` command, `ios-integration` agent, `KMP_RULES.md` |
+
+### Install into a KMP project
+1. Create the project with the **Kotlin Multiplatform wizard** (kmp.jetbrains.com or Android Studio
+   *New Project → Kotlin Multiplatform*) with Android + iOS and **shared UI (Compose Multiplatform)**.
+2. Install — the script **auto-detects** KMP (`composeApp/`, `iosApp/`, or the multiplatform plugin):
+   ```bash
+   ~/android-claude-kit/scripts/install-claude-kit.sh ~/Projects/MyKmpApp          # auto-detect
+   ~/android-claude-kit/scripts/install-claude-kit.sh ~/Projects/MyKmpApp --kmp    # force KMP variant
+   ~/android-claude-kit/scripts/install-claude-kit.sh ~/Projects/MyApp --android   # force Android variant
+   ```
+3. Start Claude and build the architecture:
+   ```
+   cd ~/Projects/MyKmpApp && git init && git add . && git commit -m "chore: KMP template + Claude kit"
+   claude
+   /setup-architecture      # androidApp + iosApp + composeApp, core:* and feature:* KMP modules, Koin, Ktor, SQLDelight…
+   /plan-feature <idea>  →  /new-feature <name>
+   /add-platform-api connectivity status   # shared interface + Android/iOS implementations
+   ```
+
+### Requirements for KMP
+- **macOS + Xcode** for iOS builds (Claude runs `xcodebuild` and the simulator from the terminal). Without Xcode,
+  Claude still links the iOS framework with Gradle and tells you the Xcode build was not run.
+- Android Studio with the **Kotlin Multiplatform** plugin (or IntelliJ IDEA) + the Claude Code plugin.
+- Claude verifies **both platforms** before saying a task is done.
 
 ---
 
@@ -189,7 +307,7 @@ More examples: [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md).
 
 | Command | Arguments | What it does |
 |---------|-----------|--------------|
-| `/setup-architecture` | `[notes]` | One-time: multi-module Clean Architecture, Hilt, Navigation, Retrofit, Room, DataStore, design system, tests, Spotless/Detekt, sample `home` feature |
+| `/setup-architecture` | `[notes]` | One-time: multi-module Clean Architecture, Dagger Hilt DI, Android Keystore secure token storage, Navigation, Retrofit, Room, DataStore, design system, tests, Spotless/Detekt, sample `home` feature |
 | `/plan-feature` | `<description>` | Writes a spec in `docs/features/<name>.md` and asks open questions — no code |
 | `/new-feature` | `<name>` | Builds the feature from its spec: domain → data → DI → UI → navigation → tests → review |
 | `/new-screen` | `<feature> <Screen> [description/design]` | Route, Screen, ViewModel, state, navigation, previews, tests |
@@ -231,6 +349,11 @@ app ─► feature:* ─► core:domain ─► core:model
 
 - **Clean Architecture**: each feature has `domain/` (pure Kotlin), `data/` and `presentation/` layers.
 - **UDF / MVI-style UI**: one immutable `UiState`, one `onAction()`, one-off `UiEffect`s.
+- **Dependency injection**: Dagger Hilt everywhere — constructor injection, `@Binds`, qualifiers, KSP
+  ([`docs/DEPENDENCY_INJECTION.md`](docs/DEPENDENCY_INJECTION.md)).
+- **Secure tokens**: access/refresh tokens encrypted with an AES-256-GCM key in the **Android Keystore**
+  (hardware-backed, non-exportable), stored in a dedicated DataStore excluded from backup; OkHttp adds the token
+  and refreshes it automatically on 401 ([`docs/SECURE_STORAGE.md`](docs/SECURE_STORAGE.md)).
 - **Stack**: Compose + Material 3, Hilt, type-safe Navigation, Coroutines/Flow, Retrofit + kotlinx.serialization,
   Room, DataStore, Coil, Timber, JUnit/MockK/Turbine/Truth, Spotless + Detekt.
 
@@ -248,6 +371,30 @@ Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/UI_COMPONENTS.
 | `docs/UI_COMPONENTS.md` | Brand colors, fonts, shapes, spacing, component list |
 | `.claude/settings.json` | Extra allowed commands (e.g. `firebase`, `fastlane`) |
 | `.claude/settings.local.json` | Your personal settings (git-ignored) |
+
+---
+
+## Lessons learned (automatic)
+
+`docs/LESSONS.md` is the project's memory of mistakes and discoveries. It is **imported into `CLAUDE.md`**, so
+every new session follows every past lesson. Nobody has to run a command — it fills itself:
+
+| Trigger | How | What happens |
+|---------|-----|--------------|
+| A build or test failed and Claude fixed it | `Stop` hook (`lessons-on-stop.sh`) scans the session for `BUILD FAILED`, Kotlin errors, failed tests, lint errors | Before finishing, Claude adds a lesson if the root cause was non-obvious (skips typos). Fires once per new failure, never loops |
+| You correct Claude ("wrong", "don't use…", "use X instead", "why did you…") | `UserPromptSubmit` hook (`lessons-on-correction.sh`) | Claude records the rule/preference if it is reusable |
+| Claude discovers surprising behaviour, or you say "remember this" | Rule in `CLAUDE.md` | Claude adds the lesson |
+
+Lesson format: `- **2026-11-27 — KSP must match Kotlin.** Hilt failed with "unsupported metadata" → KSP 2.1 with
+Kotlin 2.2 → always use the KSP release matching the Kotlin version. (`gradle/libs.versions.toml`)`
+
+- Lessons are grouped by area (Build, Architecture & DI, Compose UI, Data/Network/Security, Testing, Tooling).
+- Claude merges duplicates, keeps the file under ~150 lines, and promotes lessons that became permanent rules into
+  `CODING_STANDARDS.md` / `DOS_AND_DONTS.md`.
+- Review lessons in your normal git diffs; commit them with the code that taught them.
+- **Sharing across projects:** the install script creates `LESSONS.md` only if the project doesn't have one (never
+  overwrites). Lessons that apply to every app → copy them into the kit repo's `docs/LESSONS.md` and push, so new
+  projects start with them.
 
 ---
 
