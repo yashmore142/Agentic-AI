@@ -91,6 +91,7 @@ git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
 - [Architecture at a glance](#architecture-at-a-glance)
 - [Customise per project](#customise-per-project)
 - [Lessons learned (automatic)](#lessons-learned-automatic)
+- [Models & token usage](#models--token-usage)
 - [Troubleshooting](#troubleshooting)
 
 ---
@@ -116,9 +117,11 @@ git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
 │   ├── hooks/protect-secrets.sh       # Blocks AI edits to local.properties, keystores, .env, google-services.json
 │   ├── hooks/lessons-on-stop.sh       # After a build/test failure is fixed → Claude records a lesson
 │   ├── hooks/lessons-on-correction.sh # When you correct Claude → it records the rule
-│   ├── commands/                      # 15 slash commands (/setup-architecture, /new-feature, /review …)
-│   └── agents/                        # 5 specialist agents (architect, UI, tests, reviewer, build doctor)
+│   ├── commands/                      # 15 slash commands (/setup-architecture, /new-feature, /review …), each with its model
+│   ├── agents/                        # 6 specialist agents (architect, root-cause analyst, UI, tests, reviewer, build doctor)
+│   └── skills/token-saver/SKILL.md    # Playbook: minimum tokens + right model per task complexity
 ├── variants/kmp/                      # KMP/CMP overrides (Koin, Ktor, SQLDelight, Keychain, iOS agent)
+├── scripts/quiet-build.sh             # Build wrapper: full log to file, only errors/summary to Claude (saves tokens)
 └── scripts/install-claude-kit.sh      # Installs the kit into another project (auto-detects Android vs KMP)
 ```
 
@@ -398,6 +401,49 @@ Kotlin 2.2 → always use the KSP release matching the Kotlin version. (`gradle/
 - **Sharing across projects:** the install script creates `LESSONS.md` only if the project doesn't have one (never
   overwrites). Lessons that apply to every app → copy them into the kit repo's `docs/LESSONS.md` and push, so new
   projects start with them.
+
+---
+
+## Models & token usage
+
+The kit picks the **model by task complexity** and keeps token usage low automatically — in both the Android and the
+KMP setup.
+
+### Model per task
+Claude can't switch its own session model mid-conversation, so the kit sets the model where the work happens:
+
+| Complexity | Model | Used by |
+|------------|-------|---------|
+| Trivial / mechanical | **Haiku** | `/commit`, built-in `Explore` search agent |
+| Normal implementation & analysis | **Sonnet** | `/new-feature`, `/new-screen`, `/new-component`, `/add-api`, `/add-database`, `/add-platform-api`, `/add-dependency`, `/write-tests`, `/review`, `/compose-audit`, `/fix-bug`, `/fix-build`, `/release-check` · agents: UI, tests, reviewer, build doctor, iOS |
+| Architecture, one-time setup, hard root causes | **Opus** | `/setup-architecture`, `/plan-feature` · agents: `android-architect`, `root-cause-analyst` |
+
+- Each command / agent has `model:` in its frontmatter — running the command switches to that model for that task.
+- **Escalation:** `/fix-bug` and `/fix-build` start on Sonnet with cheap checks. Only if the root cause isn't found after
+  2 hypotheses / 2 attempts do they hand a short brief to the `root-cause-analyst` (Opus), then implement its plan.
+- **Free-form prompts** (no command) use your session model. Recommended daily default: `/model sonnet`, or
+  `/model opusplan` (Opus while planning, Sonnet while executing). Use `/model opus` only for hard design questions.
+- Change a mapping by editing the `model:` line (`haiku` / `sonnet` / `opus` / `inherit`) in `.claude/commands/*.md`
+  or `.claude/agents/*.md`.
+
+### How tokens are saved
+
+| Technique | Where | Effect |
+|-----------|-------|--------|
+| Small always-loaded context | `CLAUDE.md` keeps only essentials; full docs are read **on demand, by section** | ~1.6k tokens per request instead of ~5–6k |
+| Quiet builds | `scripts/quiet-build.sh ./gradlew …` (and `xcodebuild …`): full log saved to `.claude/state/logs/`, Claude sees only the result + first errors | Build output typically from thousands of lines to a few |
+| Locate before reading | Grep/Glob first, read only line ranges, never re-read unchanged files | Fewer large file reads |
+| Narrowest verification | One module / one test class / compile-only first; full build once at the end | Fewer and smaller builds |
+| Subagents only when worth it | Small tasks are done directly; agents only for large separable chunks | No duplicate contexts for small work |
+| Short replies | What changed, how verified, what's left — no echoed code or logs | Less output |
+| `token-saver` skill | `.claude/skills/token-saver/SKILL.md` — detailed playbook, loaded for large tasks or on request | — |
+
+### Your habits that save the most
+- `/clear` between unrelated tasks or features (the spec in `docs/features/` keeps the state).
+- `/compact` when a long task fills the context.
+- `/cost` (or `/usage`) to see what a session used.
+- Give exact inputs (file names, JSON samples, stack traces) so Claude doesn't have to search.
+- Ask "use the token-saver skill" before a big task if you want Claude to plan it as cheaply as possible.
 
 ---
 

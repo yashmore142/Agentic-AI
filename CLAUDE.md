@@ -1,65 +1,67 @@
 # Agentic Ai — Android Jetpack Compose App
 
-Professional Android app built with Kotlin + Jetpack Compose, Clean Architecture, and
-Unidirectional Data Flow (MVVM + MVI-style state). This file is loaded into every Claude
-Code session — keep it short and authoritative. Details live in `docs/`.
+Professional Android app: Kotlin + Jetpack Compose, Clean Architecture, Unidirectional Data Flow.
+This file is loaded every session — it holds only the essentials. Details live in `docs/` (read on demand).
 
 ## Project facts
 - Package / namespace: `com.example.agenticai`
-- Build: Gradle Kotlin DSL, version catalog at `gradle/libs.versions.toml`
-- AGP 9.x (built-in Kotlin — do NOT apply `org.jetbrains.kotlin.android`), Kotlin 2.2.x
-- compileSdk/targetSdk 37, minSdk 24, Java 11 bytecode
-- R8 keep rules live in `<module>/src/main/keepRules/*.keep`
+- Gradle Kotlin DSL, version catalog `gradle/libs.versions.toml`, convention plugins in `build-logic/` (after setup)
+- AGP 9.x (built-in Kotlin — never apply `org.jetbrains.kotlin.android`), Kotlin 2.2.x, compileSdk/targetSdk 37, minSdk 24
+- Stack: Hilt (KSP), Navigation Compose (type-safe), Retrofit + OkHttp, Room, DataStore, Coil, Timber
+- R8 keep rules: `<module>/src/main/keepRules/*.keep`
 
-## Core rules (always follow)
-@docs/ARCHITECTURE.md
-@docs/CODING_STANDARDS.md
+## Architecture in brief (full: `docs/ARCHITECTURE.md`)
+- Modules: `app` → `feature:*` → `core:*` (`common`, `model`, `domain`, `data`, `network`, `database`, `datastore`,
+  `security`, `designsystem`, `ui`, `testing`). Features never depend on features.
+- Feature packages: `domain/` (pure Kotlin: models, repository interfaces, use cases) · `data/` (DTOs, API, Room, mappers,
+  repository impl) · `presentation/` · `navigation/` · `di/`.
+- UI: `XRoute` (stateful, `hiltViewModel()`) → `XScreen(state, onAction, modifier)` (stateless). ViewModel exposes
+  `StateFlow<XUiState>`, `onAction(XUiAction)`, one-off `XUiEffect` via `Channel`.
+- Repositories return `AppResult<T, DataError>` / `Flow`. Tokens only via `TokenStorage` (Android Keystore).
+
+## Top rules (never break — examples in `docs/DOS_AND_DONTS.md`)
+1. Domain is pure Kotlin; DTOs/entities are mapped in `data/` and never reach the UI.
+2. ViewModels depend on use cases / repository interfaces only; one immutable `UiState`, one `onAction()`.
+3. `collectAsStateWithLifecycle()`; no side effects in composition; never pass a ViewModel down.
+4. UI uses design-system components and tokens — no hard-coded colors, dimensions, or strings.
+5. Every composable takes `modifier: Modifier = Modifier`, applied to its root.
+6. Inject dispatchers; rethrow `CancellationException`; no `GlobalScope`; no `!!`.
+7. Constructor injection + `@Binds`; qualifiers not `@Named`; KSP not kapt.
+8. Dependencies only via `libs.versions.toml`; never touch `local.properties`, keystores, or secrets.
+9. New logic ships with tests; build + tests green before saying "done" (say so if something couldn't be verified).
+10. Keep `docs/` in sync when architecture or conventions change.
+
+## Token & model rules (always — details: `token-saver` skill)
+- **Locate before reading:** Grep/Glob first, then read only the needed line range. Don't re-read unchanged files.
+- **Builds always via** `scripts/quiet-build.sh ./gradlew <task>` — narrowest task first (one module / one test class /
+  compile-only), full `assembleDebug` once at the end. Grep the saved log only if the summary isn't enough.
+- **Docs:** read only the section you need (grep its heading). Read on demand: `DOS_AND_DONTS.md` (writing/reviewing
+  code), `UI_COMPONENTS.md` (UI), `DEPENDENCY_INJECTION.md` (Hilt), `SECURE_STORAGE.md` (auth/tokens),
+  `TESTING.md` (tests), `CODING_STANDARDS.md` (full standards).
+- **Subagents only for large, separable work**; small tasks are done directly. Brief them tightly; ask for conclusions.
+- **Model by complexity:** commands and agents carry their own `model:`. For hard bugs, escalate to
+  `root-cause-analyst` (Opus) only after a focused Sonnet attempt fails.
+- **Replies short:** what changed, how verified, what's left — no echoing code or long logs.
+- Suggest `/clear` between unrelated tasks and `/compact` when a long task fills the context.
+
+## Lessons (automatic)
 @docs/LESSONS.md
 
-## Lessons learned (automatic — no command needed)
-Maintain `docs/LESSONS.md` yourself, following the format and rules at its top:
-- After fixing a failure whose root cause was non-obvious (versions, Hilt/KSP/Room, Compose, R8, flaky tests…).
-- When I correct your approach or state a preference ("don't…", "always…", "use X instead").
-- When you discover surprising library/API/tooling behaviour while working.
-- When I say "remember this".
-Add one concise lesson in the right section, merge instead of duplicating, mention it in one line in your reply.
-Hooks also remind you (Stop after build/test failures, UserPromptSubmit on corrections). Lessons already listed
-above are rules — follow them.
+Add a lesson to `docs/LESSONS.md` (format at its top) after a non-obvious failure fix, when I correct you or state a
+preference, or when you find surprising behaviour. One concise line in the right section; merge duplicates.
 
-Read on demand (not auto-loaded): `docs/DOS_AND_DONTS.md` (examples of right/wrong code — read before
-writing or reviewing code), `docs/UI_COMPONENTS.md` (design system — read before any UI work),
-`docs/DEPENDENCY_INJECTION.md` (before adding Hilt modules/bindings), `docs/SECURE_STORAGE.md` (before touching
-auth, tokens, or anything sensitive), `docs/TESTING.md` (before writing tests).
-
-## Essential commands
+## Commands
 ```bash
-./gradlew assembleDebug                 # build debug APK
-./gradlew installDebug                  # install on connected device/emulator
-./gradlew testDebugUnitTest             # JVM unit tests (all modules)
-./gradlew :feature:<name>:testDebugUnitTest   # one module's tests
-./gradlew connectedDebugAndroidTest     # instrumented/Compose UI tests (needs device)
-./gradlew lintDebug                     # Android lint
-./gradlew spotlessApply                 # format (after /setup-architecture)
-./gradlew detekt                        # static analysis (after /setup-architecture)
-./gradlew dependencies --configuration debugRuntimeClasspath  # dependency tree
+scripts/quiet-build.sh ./gradlew :feature:<name>:testDebugUnitTest   # one module's tests
+scripts/quiet-build.sh ./gradlew assembleDebug                       # debug build
+scripts/quiet-build.sh ./gradlew connectedDebugAndroidTest           # device tests
+./gradlew installDebug · lintDebug · spotlessApply · detekt          # (wrap in quiet-build.sh too)
 ```
 
-## How to work in this repo
-1. **Plan before code** for anything bigger than a one-file change: write/update a spec in
-   `docs/features/<feature>.md` (template: `docs/features/_TEMPLATE.md`) and get approval.
-2. **Build vertically**: domain → data → presentation → DI → navigation → tests, one layer at a time.
-3. **Verify every change**: run the narrowest Gradle task that proves it (module unit tests,
-   then `assembleDebug`). Never report "done" without a green build. If something can't be
-   verified (no device for UI tests), say so explicitly.
-4. **Add dependencies only via the version catalog** (`libs.versions.toml`), never hard-coded
-   coordinates. Check the latest stable version compatible with AGP 9 / Kotlin 2.2 first.
-5. **Never** touch `local.properties`, keystores, `google-services.json` secrets, or commit API keys.
-   Secrets go in `local.properties` → `BuildConfig` fields via the Gradle script, read-only for Claude.
-6. Keep `docs/` in sync: if you change architecture or conventions, update the doc in the same change.
-
-## Slash commands (see `docs/AI_WORKFLOW.md`)
+## Slash commands
 `/setup-architecture` `/plan-feature` `/new-feature` `/new-screen` `/new-component` `/add-api` `/add-database`
 `/add-dependency` `/write-tests` `/review` `/fix-bug` `/fix-build` `/compose-audit` `/release-check` `/commit`
 
-## Specialist subagents (`.claude/agents/`)
-`android-architect` · `compose-ui-engineer` · `android-test-engineer` · `android-code-reviewer` · `gradle-build-doctor`
+## Agents
+`android-architect` (opus) · `root-cause-analyst` (opus, escalation) · `compose-ui-engineer` · `android-test-engineer` ·
+`android-code-reviewer` · `gradle-build-doctor` (sonnet)

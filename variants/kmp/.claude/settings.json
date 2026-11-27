@@ -2,6 +2,10 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
+      "Bash(scripts/quiet-build.sh ./gradlew:*)",
+      "Bash(./scripts/quiet-build.sh ./gradlew:*)",
+      "Bash(scripts/quiet-build.sh xcodebuild:*)",
+      "Bash(./scripts/quiet-build.sh xcodebuild:*)",
       "Bash(./gradlew:*)",
       "Bash(xcodebuild -project:*)",
       "Bash(xcodebuild -workspace:*)",
