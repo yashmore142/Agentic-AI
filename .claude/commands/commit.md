@@ -1,5 +1,6 @@
 ---
 description: Verify, then create a conventional commit for the current changes
+model: haiku
 argument-hint: "[optional scope or message hint]"
 ---
 

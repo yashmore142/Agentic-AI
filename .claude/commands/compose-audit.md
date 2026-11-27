@@ -1,11 +1,12 @@
 ---
 description: Audit Compose UI for performance, stability, accessibility, theming, and adaptive layout issues
+model: sonnet
 argument-hint: "[feature or file path — default: all features]"
 ---
 
 Audit Compose code in: **$ARGUMENTS** (default: `feature/` and `core/designsystem`, `core/ui`).
 
-Use the `compose-ui-engineer` subagent. Check and report with file:line + fix:
+One or two files: audit directly. A whole feature or more: use the `compose-ui-engineer` subagent. Check and report with file:line + fix:
 
 **Performance / stability**
 - Unstable params (`List`, `var` fields, lambdas capturing unstable values) in hot composables

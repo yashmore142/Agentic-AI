@@ -1,5 +1,6 @@
 ---
 description: One-time setup — convert a KMP/CMP template into a multi-module Clean Architecture project for Android + iOS (Koin, Ktor, SQLDelight, DataStore, Keystore/Keychain secure storage, design system, tests, quality tools)
+model: opus
 argument-hint: "[optional notes, e.g. 'add desktop target' or 'base url https://api.example.com']"
 ---
 

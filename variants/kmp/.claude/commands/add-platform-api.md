@@ -1,5 +1,6 @@
 ---
 description: Expose a platform capability (Android + iOS) to shared code — common interface, platform implementations, Koin bindings, fakes, tests
+model: sonnet
 argument-hint: "<capability, e.g. 'connectivity status', 'share text', 'biometric prompt', 'app version'>"
 ---
 

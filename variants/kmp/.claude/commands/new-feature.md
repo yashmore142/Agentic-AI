@@ -1,9 +1,14 @@
 ---
 description: Build a complete shared KMP feature (domain → data → Koin → UI → navigation → tests) and verify on Android + iOS
+model: sonnet
 argument-hint: "<feature-name> [extra notes]"
 ---
 
 Implement the feature: **$ARGUMENTS**
+
+**Token budget:** small feature (1 screen, few files) → implement everything directly, no subagents. Large feature →
+delegate only whole, separable chunks (complex UI, the full test suite, the final review). Build via
+`scripts/quiet-build.sh`, narrowest task first.
 
 ## 0. Spec
 Read `docs/features/<name>.md`. If missing, run the `/plan-feature` process and stop for approval; if not `Approved`,

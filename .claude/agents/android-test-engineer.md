@@ -1,6 +1,7 @@
 ---
 name: android-test-engineer
 description: Android testing specialist. Use PROACTIVELY after implementing ViewModels, use cases, repositories, mappers, DAOs or screens to write unit, Compose UI, and instrumented tests and make them pass.
+model: sonnet
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

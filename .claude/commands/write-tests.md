@@ -1,11 +1,12 @@
 ---
 description: Write or complete tests for a class, file, or feature and make them pass
+model: sonnet
 argument-hint: "<class/file/feature path>"
 ---
 
 Write tests for: **$ARGUMENTS**
 
-Delegate to the `android-test-engineer` subagent with this brief:
+For one class/file, do this directly. For a whole feature or module, delegate to the `android-test-engineer` subagent with this brief:
 - Target: $ARGUMENTS
 - Follow `docs/TESTING.md` (fakes over mocks, `MainDispatcherRule`, Turbine for flows, Truth assertions,
   descriptive backtick names).

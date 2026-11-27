@@ -1,5 +1,6 @@
 ---
 description: Add a Room entity + DAO (+ migration) and expose it through a repository as Flow
+model: sonnet
 argument-hint: "<EntityName> <fields description> [feature-name]"
 ---
 

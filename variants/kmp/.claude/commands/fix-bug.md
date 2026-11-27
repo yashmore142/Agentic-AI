@@ -1,5 +1,6 @@
 ---
 description: Fix a bug immediately on Android and/or iOS — reproduce, find the root cause, add a failing common test, fix it properly, verify both platforms, prevent regressions
+model: sonnet
 argument-hint: "<bug description, platform (android/ios/both), steps, expected vs actual, and/or pasted stack trace / logcat / Xcode log / screenshot path>"
 ---
 
@@ -40,7 +41,9 @@ lessons in `docs/LESSONS.md`.
 | `NoDefinitionFoundException` (Koin) | definition missing from module / `appModules` / `platformModule` |
 | Keyboard covers input / wrong insets (iOS) | missing `imePadding()` / `WindowInsets.safeDrawing` |
 
-State the root cause in 1–3 sentences with `file:line` and which platform(s) are affected.
+State the root cause in 1–3 sentences with `file:line` and which platform(s) are affected. If the root cause is **not confirmed after 2 hypotheses** (or after 2 failed fix attempts later), escalate:
+delegate to the `root-cause-analyst` agent (Opus) with a brief — symptom, evidence, hypotheses ruled out, files already
+inspected (paths, not contents) — then implement its fix plan here.
 
 ## 3. Prove it with a failing test (before fixing)
 - Smallest test at the lowest layer, preferably in **`commonTest`** with fakes (runs on JVM and iOS): mapper, use case,

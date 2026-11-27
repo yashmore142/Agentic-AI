@@ -1,5 +1,6 @@
 ---
 description: Pre-release checklist — quality gates, R8 release build, versioning, manifest, and Play readiness
+model: sonnet
 argument-hint: "[version name, e.g. 1.2.0]"
 ---
 

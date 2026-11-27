@@ -1,5 +1,6 @@
 ---
 description: Pre-release checklist for Android + iOS — quality gates, release builds, versioning, manifests/Info.plist, privacy, secrets
+model: sonnet
 argument-hint: "<version name, e.g. 1.2.0>"
 ---
 

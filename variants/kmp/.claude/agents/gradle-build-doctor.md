@@ -1,6 +1,7 @@
 ---
 name: gradle-build-doctor
 description: Gradle / Kotlin Multiplatform / Kotlin/Native build specialist. Use when a build, sync, dependency resolution, SQLDelight generation/migration, compose resources, framework linking, or configuration-cache failure is not obvious.
+model: sonnet
 tools: Read, Grep, Glob, Edit, Bash, WebSearch, WebFetch
 ---
 

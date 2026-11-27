@@ -1,6 +1,7 @@
 ---
 name: android-code-reviewer
 description: Strict Kotlin Multiplatform / Compose Multiplatform code reviewer (name kept for kit compatibility). Use PROACTIVELY after a feature or significant change, before committing. Reviews only — does not edit files.
+model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
 

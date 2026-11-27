@@ -1,6 +1,7 @@
 ---
 name: compose-ui-engineer
 description: Jetpack Compose + Material 3 UI specialist. Use for building screens/components from descriptions or design images, design-system work, animations, adaptive layouts, and Compose performance/accessibility audits.
+model: sonnet
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

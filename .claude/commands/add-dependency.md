@@ -1,5 +1,6 @@
 ---
 description: Add a library correctly via the version catalog (latest compatible stable version)
+model: sonnet
 argument-hint: "<library name or purpose, e.g. 'paging 3' or 'lottie'>"
 ---
 

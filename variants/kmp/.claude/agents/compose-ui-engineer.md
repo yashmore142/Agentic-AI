@@ -1,6 +1,7 @@
 ---
 name: compose-ui-engineer
 description: Compose Multiplatform + Material 3 UI specialist (Android + iOS). Use for shared screens/components from descriptions or design images, design-system work, animations, adaptive layouts, and UI performance/accessibility audits.
+model: sonnet
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

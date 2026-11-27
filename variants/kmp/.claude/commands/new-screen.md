@@ -1,5 +1,6 @@
 ---
 description: Add a shared Compose Multiplatform screen (Route + Screen + ViewModel + state + navigation + previews + tests)
+model: sonnet
 argument-hint: "<feature-name> <ScreenName> [description of the UI / design image path]"
 ---
 

@@ -1,5 +1,6 @@
 ---
 description: Add a REST endpoint with Ktor (DTO, API call, mapper, repository method, error mapping, MockEngine tests)
+model: sonnet
 argument-hint: "<feature-name> <METHOD /path> [request/response JSON sample or description]"
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: ios-integration
 description: iOS integration specialist for Kotlin Multiplatform apps. Use for the iosApp Xcode project, Swift entry points, framework embedding, SKIE/Swift interop, Keychain and other iOS platform implementations, Info.plist/privacy manifest, xcconfig, simulator runs, and Xcode build failures.
+model: sonnet
 tools: Read, Grep, Glob, Edit, Write, Bash, WebSearch, WebFetch
 ---
 

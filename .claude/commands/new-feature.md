@@ -1,9 +1,14 @@
 ---
 description: Build a complete feature vertical slice (domain → data → UI → DI → navigation → tests) from its spec
+model: sonnet
 argument-hint: "<feature-name> [extra notes]"
 ---
 
 Implement the feature: **$ARGUMENTS**
+
+**Token budget:** small feature (1 screen, few files) → implement everything directly, no subagents. Large feature →
+delegate only whole, separable chunks (complex UI, the full test suite, the final review). Build via
+`scripts/quiet-build.sh`, narrowest task first.
 
 ## 0. Spec
 - Look for `docs/features/<name>.md`. If it doesn't exist, run the `/plan-feature` process first and stop

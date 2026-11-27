@@ -1,5 +1,6 @@
 ---
 description: Add a REST endpoint end-to-end (DTO, Retrofit API, mapper, repository method, error mapping, tests)
+model: sonnet
 argument-hint: "<feature-name> <METHOD /path> [request/response JSON sample or description]"
 ---
 

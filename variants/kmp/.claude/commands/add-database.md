@@ -1,5 +1,6 @@
 ---
 description: Add a SQLDelight table + queries (+ migration) shared by Android and iOS, exposed through a repository Flow
+model: sonnet
 argument-hint: "<TableName> <columns description> [feature-name]"
 ---
 

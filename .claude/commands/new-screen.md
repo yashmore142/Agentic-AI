@@ -1,5 +1,6 @@
 ---
 description: Add a new screen (Route + Screen + ViewModel + state + navigation + previews + tests) to an existing feature
+model: sonnet
 argument-hint: "<feature-name> <ScreenName> [description of the UI]"
 ---
 

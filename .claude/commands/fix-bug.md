@@ -1,5 +1,6 @@
 ---
 description: Fix a bug immediately — reproduce, find the root cause, add a failing test, fix it properly, verify, and prevent regressions
+model: sonnet
 argument-hint: "<bug description, steps, expected vs actual, and/or pasted stack trace / logcat / screenshot path>"
 ---
 
@@ -34,7 +35,9 @@ Trace the data flow and check the usual Android suspects for this kind of bug:
 | Works in debug, crashes in release | R8 keep rules (serialization, Retrofit, reflection) — reproduce with `assembleRelease` |
 | Room crash after update | missing migration / version bump |
 
-State the root cause in 1–3 sentences with `file:line`. If several causes are plausible, verify each instead of guessing.
+State the root cause in 1–3 sentences with `file:line`. If several causes are plausible, verify each instead of guessing. If the root cause is **not confirmed after 2 hypotheses** (or after 2 failed fix attempts later), escalate:
+delegate to the `root-cause-analyst` agent (Opus) with a brief — symptom, evidence, hypotheses ruled out, files already
+inspected (paths, not contents) — then implement its fix plan here.
 
 ## 3. Prove it with a failing test (before fixing)
 - Write the smallest test that reproduces the bug at the lowest possible layer (mapper/use case/repository/

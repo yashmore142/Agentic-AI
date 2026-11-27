@@ -1,11 +1,12 @@
 ---
 description: Review current changes (or given paths) against our architecture, Compose, and quality standards
+model: sonnet
 argument-hint: "[paths or 'staged' — default: all uncommitted changes]"
 ---
 
 Review: **$ARGUMENTS** (if empty, review all uncommitted changes via `git diff HEAD` plus untracked files).
 
-Use the `android-code-reviewer` subagent. Give it the list of changed files and ask for findings in these categories,
+Small change (≈ under 300 changed lines): review directly. Larger: use the `android-code-reviewer` subagent. Give it the list of changed files and ask for findings in these categories,
 each with file:line, severity (Blocker / Major / Minor / Nit), and a concrete fix:
 
 1. Correctness & crashes (null safety, lifecycle, coroutine cancellation, race conditions)

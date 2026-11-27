@@ -1,5 +1,6 @@
 ---
 description: Add a library via the version catalog, checking Kotlin Multiplatform (Android + iOS) compatibility
+model: sonnet
 argument-hint: "<library name or purpose>"
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: android-code-reviewer
 description: Strict Android/Kotlin code reviewer. Use PROACTIVELY after a feature or significant change is written, before committing. Reviews only — does not edit files.
+model: sonnet
 tools: Read, Grep, Glob, Bash
 ---
 

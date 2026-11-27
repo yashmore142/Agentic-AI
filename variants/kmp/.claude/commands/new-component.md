@@ -1,11 +1,12 @@
 ---
 description: Create a reusable Compose Multiplatform component in the design system with variants, previews, a11y, and common UI tests
+model: sonnet
 argument-hint: "<ComponentName> <what it does / variants> [design image path]"
 ---
 
 Create UI component: **$ARGUMENTS**
 
-Delegate to `compose-ui-engineer`:
+Do this directly for one component (delegate to `compose-ui-engineer` only when creating several components at once):
 
 1. Read `docs/UI_COMPONENTS.md`, `docs/KMP_RULES.md`, `docs/DOS_AND_DONTS.md` §3. Grep `core/designsystem` and
    `core/ui` — extend an existing component instead of duplicating.

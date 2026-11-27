@@ -1,6 +1,7 @@
 ---
 name: gradle-build-doctor
 description: Gradle/AGP/Kotlin/KSP build specialist. Use when a build, sync, dependency resolution, annotation processing (Hilt/Room/KSP), R8, or configuration-cache failure is not obvious.
+model: sonnet
 tools: Read, Grep, Glob, Edit, Bash, WebSearch, WebFetch
 ---
 

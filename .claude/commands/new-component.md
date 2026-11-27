@@ -1,11 +1,12 @@
 ---
 description: Create a reusable UI component in the design system (core:designsystem / core:ui) with variants, previews, a11y, and tests
+model: sonnet
 argument-hint: "<ComponentName> <what it does / variants> [design image path]"
 ---
 
 Create UI component: **$ARGUMENTS**
 
-Delegate to the `compose-ui-engineer` subagent with this brief:
+Do this directly for one component (delegate to the `compose-ui-engineer` subagent only when creating several components at once):
 
 1. Read `docs/UI_COMPONENTS.md` (rules + catalog) and `docs/DOS_AND_DONTS.md` §3. Grep `core/designsystem` and
    `core/ui` first — if a similar component exists, extend it instead of creating a duplicate.

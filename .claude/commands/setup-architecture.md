@@ -1,5 +1,6 @@
 ---
 description: One-time setup — convert the template into a multi-module Clean Architecture project (domain/data/presentation, Dagger Hilt DI, Android Keystore secure token storage, Navigation, Retrofit, Room, DataStore, design system, tests, quality tools)
+model: opus
 argument-hint: "[optional notes, e.g. 'no room' or 'base url https://api.example.com']"
 ---
 

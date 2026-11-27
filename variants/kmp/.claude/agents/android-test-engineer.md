@@ -1,6 +1,7 @@
 ---
 name: android-test-engineer
 description: Kotlin Multiplatform testing specialist (name kept for kit compatibility). Use PROACTIVELY after implementing ViewModels, use cases, repositories, mappers, SQLDelight queries, platform APIs or screens to write commonTest/platform tests and make them pass on JVM and iOS.
+model: sonnet
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 
