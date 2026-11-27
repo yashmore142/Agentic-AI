@@ -41,6 +41,7 @@ git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
    ```
    /setup-architecture        # Hilt, Retrofit, Room, Keystore, design system, sample feature
    /plan-feature <idea>   →   /new-feature <name>
+   /fix-bug <bug description or pasted stack trace>   # immediate root-cause fix + regression test
    ```
 
 ### ▶ KMP / CMP setup (for another Kotlin Multiplatform project)
@@ -61,6 +62,7 @@ git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
    /setup-architecture        # androidApp + iosApp + composeApp, Koin, Ktor, SQLDelight, Keystore + Keychain
    /plan-feature <idea>   →   /new-feature <name>
    /add-platform-api <capability>   # KMP only: shared interface + Android/iOS implementations
+   /fix-bug <bug, platform, stack trace / Xcode log>   # root-cause fix, verified on Android + iOS
    ```
    Requires **macOS + Xcode** for iOS builds.
 
@@ -114,7 +116,7 @@ git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
 │   ├── hooks/protect-secrets.sh       # Blocks AI edits to local.properties, keystores, .env, google-services.json
 │   ├── hooks/lessons-on-stop.sh       # After a build/test failure is fixed → Claude records a lesson
 │   ├── hooks/lessons-on-correction.sh # When you correct Claude → it records the rule
-│   ├── commands/                      # 14 slash commands (/setup-architecture, /new-feature, /review …)
+│   ├── commands/                      # 15 slash commands (/setup-architecture, /new-feature, /review …)
 │   └── agents/                        # 5 specialist agents (architect, UI, tests, reviewer, build doctor)
 ├── variants/kmp/                      # KMP/CMP overrides (Koin, Ktor, SQLDelight, Keychain, iOS agent)
 └── scripts/install-claude-kit.sh      # Installs the kit into another project (auto-detects Android vs KMP)
@@ -318,6 +320,7 @@ More examples: [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md).
 | `/write-tests` | `<target>` | Writes tests and runs them until green |
 | `/review` | `[paths]` | Severity-ranked code review, optional auto-fix |
 | `/compose-audit` | `[path]` | Compose performance, stability, accessibility, theming, adaptive layout audit |
+| `/fix-bug` | `<bug description / stack trace / screenshot>` | **Fixes a bug immediately**: reproduces it, finds the root cause, writes a failing test, fixes it in the right layer, verifies, checks for the same bug elsewhere, records a lesson (KMP: Android + iOS) |
 | `/fix-build` | `[task] [error]` | Finds the root cause of build/test failures and fixes it |
 | `/release-check` | `<version>` | Lint, tests, R8 release build, manifest + secrets audit, changelog |
 | `/commit` | `[hint]` | Verifies, then makes a Conventional Commit |

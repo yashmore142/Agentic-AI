@@ -15,7 +15,7 @@ The kit root is the **Android** variant (it is also the live setup of this repos
 | `docs/SECURE_STORAGE.md` | `SecureStore` with Android Keystore + iOS Keychain, Ktor bearer auth/refresh |
 | `docs/TESTING.md` | `commonTest`, fakes, Ktor `MockEngine`, `runComposeUiTest`, Koin `verify()` |
 | `.claude/settings.json` | + `xcodebuild` / `xcrun simctl` permissions, iOS secret files denied |
-| `.claude/commands/` | `setup-architecture`, `new-feature`, `new-screen`, `new-component`, `add-api`, `add-database`, `add-dependency`, `fix-build`, `release-check`, **`add-platform-api`** *(new)* |
+| `.claude/commands/` | `setup-architecture`, `new-feature`, `new-screen`, `new-component`, `add-api`, `add-database`, `add-dependency`, `fix-build`, `fix-bug`, `release-check`, **`add-platform-api`** *(new)* |
 | `.claude/agents/` | KMP versions of `compose-ui-engineer`, `android-test-engineer`, `android-code-reviewer`, `gradle-build-doctor`, **`ios-integration`** *(new)* |
 
 Shared unchanged: `docs/CODING_STANDARDS.md`, `DOS_AND_DONTS.md`, `UI_COMPONENTS.md`, `AI_WORKFLOW.md`,

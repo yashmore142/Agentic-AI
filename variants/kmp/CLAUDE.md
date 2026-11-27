@@ -57,7 +57,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug 
 
 ## Slash commands
 `/setup-architecture` `/plan-feature` `/new-feature` `/new-screen` `/new-component` `/add-api` `/add-database`
-`/add-platform-api` `/add-dependency` `/write-tests` `/review` `/fix-build` `/compose-audit` `/release-check` `/commit`
+`/add-platform-api` `/add-dependency` `/write-tests` `/review` `/fix-bug` `/fix-build` `/compose-audit` `/release-check` `/commit`
 
 ## Specialist subagents (`.claude/agents/`)
 `android-architect` (designs shared + platform architecture) · `compose-ui-engineer` · `android-test-engineer` ·

@@ -59,7 +59,7 @@ auth, tokens, or anything sensitive), `docs/TESTING.md` (before writing tests).
 
 ## Slash commands (see `docs/AI_WORKFLOW.md`)
 `/setup-architecture` `/plan-feature` `/new-feature` `/new-screen` `/new-component` `/add-api` `/add-database`
-`/add-dependency` `/write-tests` `/review` `/fix-build` `/compose-audit` `/release-check` `/commit`
+`/add-dependency` `/write-tests` `/review` `/fix-bug` `/fix-build` `/compose-audit` `/release-check` `/commit`
 
 ## Specialist subagents (`.claude/agents/`)
 `android-architect` · `compose-ui-engineer` · `android-test-engineer` · `android-code-reviewer` · `gradle-build-doctor`

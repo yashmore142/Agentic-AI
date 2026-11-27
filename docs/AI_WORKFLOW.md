@@ -107,6 +107,8 @@ Drag a screenshot/Figma export into the terminal (or give a path) and run:
 
 ### Fixing problems
 ```text
+> /fix-bug the cart total is wrong after removing an item   # immediate root-cause fix + test
+> /fix-bug <paste stack trace>             # crash from logcat / Xcode
 > /fix-build                              # runs assembleDebug, finds root cause, fixes
 > /fix-build testDebugUnitTest            # same for tests
 > the app crashes when I rotate on the detail screen — here's logcat: <paste>
@@ -131,6 +133,7 @@ Drag a screenshot/Figma export into the terminal (or give a path) and run:
 | `/add-dependency` | `<library>` | Latest compatible version via version catalog |
 | `/write-tests` | `<target>` | Tests via `android-test-engineer`, run until green |
 | `/review` | `[paths]` | Severity-ranked review via `android-code-reviewer`, optional auto-fix |
+| `/fix-bug` | `<description / stack trace>` | Immediate root-cause bug fix with a regression test |
 | `/fix-build` | `[task] [error]` | Root-cause build/test fix |
 | `/compose-audit` | `[path]` | Performance, stability, a11y, theming, adaptive audit |
 | `/release-check` | `<version>` | Quality gates, R8 build, manifest/secret audit, changelog |
