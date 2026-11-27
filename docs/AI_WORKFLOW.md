@@ -13,6 +13,8 @@ AgenticAi/
 │   ├── CODING_STANDARDS.md       # Kotlin / Compose / coroutine / DI / security rules
 │   ├── DOS_AND_DONTS.md          # ✅/❌ code examples for every rule (reviewer checks against it)
 │   ├── UI_COMPONENTS.md          # Design tokens + component catalog + component API rules
+│   ├── DEPENDENCY_INJECTION.md   # Dagger Hilt: modules, scopes, qualifiers, ViewModels, WorkManager, tests
+│   ├── SECURE_STORAGE.md         # Android Keystore token encryption, session, auth interceptor/refresh
 │   ├── TESTING.md                # Test strategy + templates
 │   ├── AI_WORKFLOW.md            # This guide
 │   ├── REUSE_IN_OTHER_PROJECTS.md # How to install this kit in any other project
@@ -23,6 +25,8 @@ AgenticAi/
     ├── settings.json             # Team permissions + hooks (commit this)
     ├── settings.local.json       # Your personal overrides (git-ignored)
     ├── hooks/protect-secrets.sh  # Blocks edits to local.properties, keystores, .env, google-services.json
+    ├── hooks/lessons-on-stop.sh        # After a build/test failure → Claude records a lesson in docs/LESSONS.md
+    ├── hooks/lessons-on-correction.sh  # When you correct Claude → it records the rule
     ├── commands/                 # Slash commands  (/new-feature, /review, …)
     └── agents/                   # Specialist subagents (architect, UI, tests, reviewer, build doctor)
 scripts/install-claude-kit.sh     # Copies this whole setup into another project (renames package/app)
@@ -151,7 +155,12 @@ scripts/install-claude-kit.sh ~/AndroidStudioProjects/OtherApp
 ```
 Full options (template repo, global install, plugin, existing apps): `docs/REUSE_IN_OTHER_PROJECTS.md`.
 
-## 7. Extending the setup
+## 7. Lessons learned (automatic)
+`docs/LESSONS.md` is loaded every session and updated by Claude on its own: after fixing a build/test failure
+(Stop hook), when you correct it (prompt hook), or when it finds surprising behaviour. Just review the lesson
+lines in your diffs. Details and format: top of `docs/LESSONS.md` and the README.
+
+## 8. Extending the setup
 - **New command**: add `.claude/commands/<name>.md` with frontmatter `description` + `argument-hint`; use `$ARGUMENTS` in the body.
 - **New agent**: `/agents` → create, or add `.claude/agents/<name>.md` with `name`, `description`, `tools`.
 - **New hook** (e.g. auto-format after edits once Spotless exists): `/hooks` or edit `.claude/settings.json`.
