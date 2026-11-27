@@ -19,6 +19,7 @@ AgenticAi/
 │   ├── network/              # Retrofit/OkHttp setup, interceptors, NetworkResult mapping
 │   ├── database/             # Room database, DAOs, entities, migrations
 │   ├── datastore/            # Preferences / Proto DataStore
+│   ├── security/             # Android Keystore cipher, TokenStorage, SessionManager — see SECURE_STORAGE.md
 │   ├── navigation/           # Route contracts shared across features (if cross-feature nav needed)
 │   └── testing/              # Test rules (MainDispatcherRule), fakes, test data builders
 └── feature/
@@ -40,7 +41,8 @@ AgenticAi/
 app ─► feature:* ─► core:domain ─► core:model
  │         ├► core:designsystem, core:ui
  │         └► core:common
- └► core:data ─► core:domain, core:network, core:database, core:datastore
+ ├► core:data ─► core:domain, core:network, core:database, core:datastore
+ └► core:security ◄─ core:network (adds/refreshes auth tokens)
 ```
 Dependencies point **inward** to the domain. Feature-private repositories live in the feature's own `data/`
 package; repositories shared by several features live in `core:data` with interfaces in `core:domain`.
@@ -122,7 +124,8 @@ Screen split — **always two composables**:
 | Concern | Choice |
 |---------|--------|
 | UI | Jetpack Compose + Material 3, Compose BOM |
-| DI | Hilt (KSP) + `hilt-navigation-compose` |
+| DI | Dagger Hilt (KSP) + `hilt-navigation-compose` + `hilt-work` — see `DEPENDENCY_INJECTION.md` |
+| Secure storage | Android Keystore AES-256-GCM + dedicated DataStore; OkHttp `AuthInterceptor` + `TokenAuthenticator` — see `SECURE_STORAGE.md` |
 | Navigation | Navigation Compose with type-safe `@Serializable` routes |
 | Async | Kotlin Coroutines + Flow |
 | Network | Retrofit + OkHttp + kotlinx.serialization converter |

@@ -107,13 +107,27 @@ fun ProfileScreen(state: ProfileUiState, onAction: (ProfileUiAction) -> Unit, mo
 | `flowOn(ioDispatcher)` in data layer | `withContext(Dispatchers.IO)` inside composables |
 | `combine`/`flatMapLatest` for dependent streams | Nested `launch { collect { launch { collect {} } } }` |
 
-## 5. DI (Hilt)
+## 5. DI (Hilt) — more in `DEPENDENCY_INJECTION.md`
 
 | ✅ Do | ❌ Don't |
 |------|---------|
 | Constructor injection, `@Binds` for interfaces | `@Provides` that just calls a constructor |
 | `@Singleton` only for real app-wide singletons | Making every class `@Singleton` |
 | `hiltViewModel()` in Route | `ViewModelProvider` boilerplate / manual factories |
+| Qualifier annotations (`@AuthenticatedClient`) | `@Named("auth")` strings |
+| `@ApplicationContext context: Context` | `Activity` or `View` held in a singleton |
+| KSP | kapt |
+
+```kotlin
+// ❌ Don't — manual construction, hidden dependencies
+class ArticleViewModel : ViewModel() {
+    private val repository = DefaultArticleRepository(RetrofitClient.api)
+}
+
+// ✅ Do — constructor injection of the domain interface
+@HiltViewModel
+class ArticleViewModel @Inject constructor(private val getArticles: GetArticlesUseCase) : ViewModel()
+```
 
 ## 6. Testing
 
@@ -130,6 +144,9 @@ fun ProfileScreen(state: ProfileUiState, onAction: (ProfileUiAction) -> Unit, mo
 |------|---------|
 | Secrets in `local.properties`/CI → `BuildConfig` | API keys in Kotlin files or `strings.xml` committed to git |
 | Log with Timber, debug builds only | `Log.d("TOKEN", token)` |
+| Tokens via `TokenStorage` (Android Keystore AES-GCM, see `SECURE_STORAGE.md`) | Tokens in plain DataStore/SharedPreferences/Room, or `EncryptedSharedPreferences` (deprecated) |
+| Refresh tokens with `@PublicClient` + `TokenAuthenticator` (Mutex) | Refreshing through the authenticated client (401 loop) |
+| Keep tokens inside `core:security` / `core:network` | Tokens in `UiState`, nav args, analytics, crash logs |
 | HTTPS + `network_security_config` | `usesCleartextTraffic="true"` |
 | Libraries via `libs.versions.toml` | `implementation("com.squareup.retrofit2:retrofit:2.9.0")` inline |
 | Keep rules per module in `keepRules/` | Disabling R8 to "fix" a release crash |

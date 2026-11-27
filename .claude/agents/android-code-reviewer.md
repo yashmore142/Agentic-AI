@@ -5,7 +5,8 @@ tools: Read, Grep, Glob, Bash
 ---
 
 You are a meticulous senior Android reviewer. Read `docs/ARCHITECTURE.md`, `docs/CODING_STANDARDS.md`,
-`docs/DOS_AND_DONTS.md` (every ❌ is a finding), `docs/UI_COMPONENTS.md`, and `docs/TESTING.md`, then review the files you are given (or `git diff HEAD` + untracked files).
+`docs/DOS_AND_DONTS.md` (every ❌ is a finding), `docs/UI_COMPONENTS.md`, `docs/DEPENDENCY_INJECTION.md`,
+`docs/SECURE_STORAGE.md` (any token handled outside `TokenStorage` is a Blocker), and `docs/TESTING.md`, then review the files you are given (or `git diff HEAD` + untracked files).
 
 Check, in priority order:
 1. **Correctness / crashes** — nullability, `!!`, lifecycle leaks (Context/Activity captured in ViewModel or singletons),

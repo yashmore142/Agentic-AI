@@ -1,10 +1,11 @@
 ---
-description: One-time setup — convert the template into a multi-module Clean Architecture project (domain/data/presentation, Hilt, Navigation, Retrofit, Room, DataStore, design system, tests, quality tools)
+description: One-time setup — convert the template into a multi-module Clean Architecture project (domain/data/presentation, Dagger Hilt DI, Android Keystore secure token storage, Navigation, Retrofit, Room, DataStore, design system, tests, quality tools)
 argument-hint: "[optional notes, e.g. 'no room' or 'base url https://api.example.com']"
 ---
 
 Set up the production Clean Architecture for this project.
-Read FIRST: `docs/ARCHITECTURE.md`, `docs/CODING_STANDARDS.md`, `docs/DOS_AND_DONTS.md`, `docs/UI_COMPONENTS.md`.
+Read FIRST: `docs/ARCHITECTURE.md`, `docs/CODING_STANDARDS.md`, `docs/DOS_AND_DONTS.md`, `docs/UI_COMPONENTS.md`,
+`docs/DEPENDENCY_INJECTION.md` (Hilt rules), `docs/SECURE_STORAGE.md` (Keystore token storage).
 Extra instructions from the user: $ARGUMENTS
 
 Rules for this whole command:
@@ -24,7 +25,7 @@ Rules for this whole command:
 4. Print the version table + target module graph, then continue.
 
 ## Phase 1 — Version catalog & convention plugins (`build-logic/`)
-- Catalog entries: hilt (android, compiler, navigation-compose, work, testing), ksp, navigation-compose,
+- Catalog entries: hilt (android, compiler, navigation-compose, work, androidx-hilt-compiler, testing), ksp, navigation-compose,
   kotlinx-serialization (plugin + json), kotlinx-coroutines (android, test), kotlinx-collections-immutable,
   retrofit, retrofit-kotlinx-serialization converter, okhttp (bom, logging-interceptor, mockwebserver),
   room (runtime, ktx, compiler, testing, gradle plugin), datastore-preferences, coil-compose + coil-network-okhttp,
@@ -44,6 +45,8 @@ Rules for this whole command:
 | `agenticai.jvm.library` | pure Kotlin/JVM module (for `core:model`, `core:common`, `core:domain`) |
 
 - `includeBuild("build-logic")` in `settings.gradle.kts`; register plugin ids in the catalog `[plugins]`.
+- Hilt is wired **only** through `agenticai.android.hilt` (KSP, never kapt); the app convention plugin sets
+  `testInstrumentationRunner = "<pkg>.core.testing.HiltTestRunner"`.
 
 ## Phase 2 — Clean Architecture core modules
 
@@ -52,10 +55,20 @@ Module graph (arrows = "depends on"):
 app ─► feature:* ─► core:domain ─► core:model
  │         │    └► core:designsystem, core:ui ─► core:designsystem
  │         └► core:common
- └► core:data ─► core:domain, core:network, core:database, core:datastore, core:common
+ ├► core:data ─► core:domain, core:network, core:database, core:datastore, core:common
+ └► core:security ◄─ core:network (AuthInterceptor / TokenAuthenticator)
 ```
 `core:data` holds repository implementations shared by several features. Feature-private repositories
 live in the feature's `data/` package. **Domain never depends on data.**
+
+### Dependency injection (applies to every module below)
+Follow `docs/DEPENDENCY_INJECTION.md` exactly:
+- Constructor injection everywhere; Hilt modules only for `@Binds` (abstract class) and third-party `@Provides` (object),
+  in a `di/` package of the module that owns the implementation. Modules inside features are `internal`.
+- Qualifiers (`@IoDispatcher`, `@DefaultDispatcher`, `@MainDispatcher`, `@ApplicationScope`, `@PublicClient`,
+  `@AuthenticatedClient`, `@SecureDataStore`) — never `@Named`.
+- `@Singleton` only for stateful/expensive objects (clients, DB, DataStores, repositories, token storage, session).
+- Create every Hilt module listed in the table in `docs/DEPENDENCY_INJECTION.md` §3.
 
 Create these with exactly this content (adapt names to `<pkg>`):
 
@@ -104,9 +117,14 @@ class GetCurrentUserUseCase @Inject constructor(private val userRepository: User
 - Validation rules live here (e.g. `ValidateEmailUseCase` returning `ValidationResult`).
 
 ### `core:network`
-- `NetworkModule`: `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }`,
-  `OkHttpClient` (timeouts, `HttpLoggingInterceptor` BODY only in debug, auth interceptor placeholder),
-  `Retrofit` with `BuildConfig.BASE_URL` (from `local.properties` key `api.base.url`, fallback `https://example.com/`).
+- `NetworkModule`: `Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }` and
+  **two** clients (see `docs/SECURE_STORAGE.md` §6):
+  - `@PublicClient OkHttpClient` + `Retrofit` — timeouts, `HttpLoggingInterceptor` (BODY only in debug,
+    `redactHeader("Authorization")`), used for login/register/refresh.
+  - `@AuthenticatedClient OkHttpClient` + `Retrofit` — public client `.newBuilder()` + `AuthInterceptor` + `TokenAuthenticator`.
+  - Base URL from `BuildConfig.BASE_URL` (from `local.properties` key `api.base.url`, fallback `https://example.com/`).
+- `AuthInterceptor`, `TokenAuthenticator` (Mutex, single refresh, retry limit, session expiry), `AuthRefreshApi`
+  (`POST auth/refresh` placeholder on the public Retrofit) — exactly as in `docs/SECURE_STORAGE.md`.
 - `safeApiCall`:
 ```kotlin
 suspend inline fun <T> safeApiCall(crossinline call: suspend () -> T): AppResult<T, DataError.Network> = try {
@@ -131,6 +149,20 @@ fun Int.toNetworkError(): DataError.Network = when (this) {
 ### `core:database`
 `AgenticAiDatabase` (Room, `exportSchema = true`, version 1, a placeholder entity if Room requires one),
 `DatabaseModule` providing DB + DAOs, `safeDbCall {}` mapping `SQLiteFullException` → `DataError.Local.DISK_FULL`.
+
+### `core:security` — secure token storage with Android Keystore
+Implement `docs/SECURE_STORAGE.md` §2–§8 exactly:
+- `TokenCipher` + `AndroidKeystoreCipher` (AES-256-GCM key in `AndroidKeyStore`, StrongBox with TEE fallback,
+  random IV, versioned alias, `reset()`).
+- `AuthTokens` (`@Serializable`), `TokenStorage` + `SecureTokenStorage` (dedicated DataStore file `secure_session`,
+  stores only Base64 IV + ciphertext, wipes on `GeneralSecurityException`).
+- `SessionManager` (`isLoggedIn`, `events: SharedFlow<SessionEvent>`, `onLogin`, `logout`, `onSessionExpired`).
+- `SecurityModule` (`@SecureDataStore` DataStore, `@Binds` cipher + storage).
+- Exclude `datastore/secure_session.preferences_pb` in `app/src/main/res/xml/data_extraction_rules.xml` and `backup_rules.xml`.
+- Tests: `SecureTokenStorageTest` (fake cipher), `TokenAuthenticatorTest` (MockWebServer: refresh once for concurrent
+  401s, retry succeeds, failure expires session), `AndroidKeystoreCipherTest` in `androidTest`.
+- `FakeTokenStorage` + `FakeTokenCipher` in `core:testing`.
+- Never log tokens; tokens never appear in `UiState`, nav args, or analytics.
 
 ### `core:datastore`
 `UserPreferencesDataSource` (Preferences DataStore) with `themeMode: Flow<ThemeMode>` and `setThemeMode()`; Hilt module.
@@ -179,9 +211,13 @@ fun <T> ObserveAsEvents(flow: Flow<T>, key1: Any? = null, onEvent: (T) -> Unit) 
 - Error strings for every `DataError` in `core:ui/src/main/res/values/strings.xml`.
 
 ## Phase 4 — App module
-- `AgenticAiApplication` (`@HiltAndroidApp`, Timber `DebugTree` only in debug), registered in manifest with
-  `networkSecurityConfig`.
-- `MainActivity` (`@AndroidEntryPoint`, `installSplashScreen()`, `enableEdgeToEdge()`, theme from DataStore preference).
+- `AgenticAiApplication` (`@HiltAndroidApp`, implements `Configuration.Provider` with injected `HiltWorkerFactory`,
+  Timber `DebugTree` only in debug), registered in manifest with `networkSecurityConfig`; remove the default
+  WorkManager initializer from the manifest.
+- `MainActivity` (`@AndroidEntryPoint`, `installSplashScreen()` kept until `SessionManager.isLoggedIn` emits,
+  `enableEdgeToEdge()`, theme from DataStore preference).
+- Session handling: start destination = home graph if logged in, else an `auth` placeholder route; collect
+  `SessionManager.events` and on `SessionEvent.Expired` navigate to auth clearing the back stack.
 - `navigation/AppNavHost.kt` — single `NavHost` with type-safe routes; features register via `NavGraphBuilder` extensions.
 - `AgenticAiAppState` (remember-holder for navController, top-level destinations, window size class) and
   `AgenticAiApp` composable with adaptive `NavigationSuiteScaffold` when bottom-level destinations exist.
@@ -215,6 +251,9 @@ Tests: `GetArticlesUseCaseTest`, `ArticleMapperTest`, `DefaultArticleRepositoryT
 - Spotless (ktlint, with Compose ktlint rules) + Detekt (`config/detekt/detekt.yml`, Compose rules) at root.
 - Architecture guard: add a simple Gradle check or Detekt rule / unit test that fails if any `domain` package imports
   `android.`, `retrofit2.`, `androidx.room` or a `data` package.
+- Security guard: fail the check if any source file outside `core:security` references `AuthTokens.accessToken`/
+  `refreshToken`, or if `security-crypto` / `EncryptedSharedPreferences` is used anywhere.
+- DI check: `./gradlew assembleDebug` must pass Hilt's graph validation; no `kapt` anywhere.
 - Run: `./gradlew spotlessApply detekt lintDebug testDebugUnitTest assembleDebug` — all green.
 
 ## Phase 7 — Docs & wrap-up

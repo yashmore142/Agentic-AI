@@ -60,13 +60,16 @@
 - Always rethrow `CancellationException`; never swallow it in `catch (e: Exception)`.
 - Inject dispatchers; use `runTest` + `StandardTestDispatcher` in tests.
 
-## DI (Hilt)
+## DI (Hilt) — full guide: `docs/DEPENDENCY_INJECTION.md`
 - Constructor injection everywhere possible. `@Binds` for interface → impl; `@Provides` only for third-party types.
-- Scope sparingly: `@Singleton` for repositories, Retrofit, DB. ViewModels via `@HiltViewModel`.
+- Scope sparingly: `@Singleton` for repositories, clients, DB, DataStores, token storage. ViewModels via `@HiltViewModel`.
+- Qualifier annotations (`@IoDispatcher`, `@AuthenticatedClient`…), never `@Named`. KSP, never kapt.
 
-## Security & privacy
-- No secrets in source. No logging of tokens/PII (Timber only in debug).
-- Use `EncryptedSharedPreferences` alternative (DataStore + Tink) for tokens.
+## Security & privacy — token storage guide: `docs/SECURE_STORAGE.md`
+- No secrets in source. No logging of tokens/PII (Timber only in debug, `Authorization` header redacted).
+- Auth tokens only through `TokenStorage` (`core:security`): AES-GCM key in **Android Keystore**, ciphertext in a
+  dedicated DataStore excluded from backup. Never `EncryptedSharedPreferences` (deprecated) or plain storage.
+- Tokens never appear in `UiState`, navigation args, analytics, or crash reports.
 - Network: HTTPS only, `network_security_config.xml` with cleartext disabled.
 - Validate all deep-link / intent input.
 
