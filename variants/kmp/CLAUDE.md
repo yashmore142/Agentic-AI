@@ -39,8 +39,10 @@ writes `withContext(io)`, migrations `.sqm`) · `R.string` → **`Res.string`** 
 - **Locate before reading:** Grep/Glob first, then read only the needed line range. Don't re-read unchanged files.
 - **Builds always via** `scripts/quiet-build.sh <command>` — narrowest first (one module's `allTests`, or
   `compileKotlinIosSimulatorArm64` / Android compile), full Android build + iOS framework link once at the end.
-- **Docs:** read only the needed section. On demand: `KMP_RULES.md`, `DOS_AND_DONTS.md`, `UI_COMPONENTS.md`,
-  `DEPENDENCY_INJECTION.md` (Koin), `SECURE_STORAGE.md`, `TESTING.md`, `CODING_STANDARDS.md`.
+- **Skills load the right know-how automatically** (`.claude/skills/`): `kmp-platform`, `compose-ui`,
+  `coroutines-flow`, `testing`, `networking` (Ktor), `local-data` (SQLDelight), `dependency-injection` (Koin),
+  `navigation`, `debugging` (Android + iOS), `gradle-build`, `performance`, `security-privacy`, `token-saver`.
+  They point to doc sections — read only the section you need, not whole docs.
 - **Subagents only for large, separable work**; brief tightly; ask for conclusions.
 - **Model by complexity:** commands and agents carry their own `model:`; escalate hard bugs to `root-cause-analyst`
   (Opus) only after a focused Sonnet attempt fails.

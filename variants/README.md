@@ -17,9 +17,10 @@ The kit root is the **Android** variant (it is also the live setup of this repos
 | `.claude/settings.json` | + `xcodebuild` / `xcrun simctl` permissions, iOS secret files denied |
 | `.claude/commands/` | `setup-architecture`, `new-feature`, `new-screen`, `new-component`, `add-api`, `add-database`, `add-dependency`, `fix-build`, `fix-bug`, `release-check`, **`add-platform-api`** *(new)* |
 | `.claude/agents/` | KMP versions of `compose-ui-engineer`, `android-test-engineer`, `android-code-reviewer`, `gradle-build-doctor`, **`ios-integration`** *(new)* |
+| `.claude/skills/` | KMP versions of `compose-ui`, `testing`, `networking` (Ktor), `local-data` (SQLDelight), `dependency-injection` (Koin), `debugging` (+ iOS log script), and **`kmp-platform`** *(new)* |
 
 Shared unchanged: `docs/CODING_STANDARDS.md`, `DOS_AND_DONTS.md`, `UI_COMPONENTS.md`, `AI_WORKFLOW.md`,
-`LESSONS.md`, feature template, hooks, the `token-saver` skill, `scripts/quiet-build.sh`, the `root-cause-analyst` agent, and the commands `plan-feature`, `review`, `write-tests`, `compose-audit`, `commit`.
+`LESSONS.md`, feature template, hooks, the skills `token-saver`, `coroutines-flow`, `navigation`, `gradle-build`, `performance`, `security-privacy`, `scripts/quiet-build.sh`, the `root-cause-analyst` agent, and the commands `plan-feature`, `review`, `write-tests`, `compose-audit`, `commit`.
 
 Agent names are kept identical across variants so the shared commands work in both.
 

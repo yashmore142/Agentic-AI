@@ -101,7 +101,7 @@ FILES=(
   scripts/install-claude-kit.sh
   scripts/quiet-build.sh
 )
-while IFS= read -r f; do FILES+=("${f#"$SRC/"}"); done < <(find "$SRC/.claude/commands" "$SRC/.claude/agents" "$SRC/.claude/skills" -name '*.md' -type f)
+while IFS= read -r f; do FILES+=("${f#"$SRC/"}"); done < <({ find "$SRC/.claude/commands" "$SRC/.claude/agents" -name '*.md' -type f; find "$SRC/.claude/skills" -type f -not -name '.DS_Store'; })
 
 contains() { local x; for x in "${FILES[@]}"; do [[ "$x" == "$1" ]] && return 0; done; return 1; }
 
@@ -129,6 +129,7 @@ for rel in "${FILES[@]}"; do
   COPIED+=("$dst")
 done
 chmod +x "$TARGET"/.claude/hooks/*.sh "$TARGET"/scripts/*.sh
+find "$TARGET/.claude/skills" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
 
 # Lessons are project knowledge: create the file once, never overwrite the target's own lessons.
 if [[ ! -f "$TARGET/docs/LESSONS.md" ]]; then

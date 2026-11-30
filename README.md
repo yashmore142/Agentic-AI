@@ -91,6 +91,7 @@ git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
 - [Architecture at a glance](#architecture-at-a-glance)
 - [Customise per project](#customise-per-project)
 - [Lessons learned (automatic)](#lessons-learned-automatic)
+- [Skills (automatic know-how)](#skills-automatic-know-how)
 - [Models & token usage](#models--token-usage)
 - [Troubleshooting](#troubleshooting)
 
@@ -119,7 +120,7 @@ git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
 │   ├── hooks/lessons-on-correction.sh # When you correct Claude → it records the rule
 │   ├── commands/                      # 15 slash commands (/setup-architecture, /new-feature, /review …), each with its model
 │   ├── agents/                        # 6 specialist agents (architect, root-cause analyst, UI, tests, reviewer, build doctor)
-│   └── skills/token-saver/SKILL.md    # Playbook: minimum tokens + right model per task complexity
+│   └── skills/                        # 12 auto-loading skills (compose-ui, testing, networking, debugging, token-saver …)
 ├── variants/kmp/                      # KMP/CMP overrides (Koin, Ktor, SQLDelight, Keychain, iOS agent)
 ├── scripts/quiet-build.sh             # Build wrapper: full log to file, only errors/summary to Claude (saves tokens)
 └── scripts/install-claude-kit.sh      # Installs the kit into another project (auto-detects Android vs KMP)
@@ -401,6 +402,34 @@ Kotlin 2.2 → always use the KSP release matching the Kotlin version. (`gradle/
 - **Sharing across projects:** the install script creates `LESSONS.md` only if the project doesn't have one (never
   overwrites). Lessons that apply to every app → copy them into the kit repo's `docs/LESSONS.md` and push, so new
   projects start with them.
+
+---
+
+## Skills (automatic know-how)
+
+**Commands** are workflows *you* start (`/new-feature`). **Skills** are know-how *Claude loads by itself* when the task
+matches — even for a plain prompt like "add a search bar to the profile screen". Only each skill's one-line description
+is always loaded (~70 tokens); the full skill loads only when used.
+
+| Skill | Loads when Claude… | Android setup | KMP setup |
+|-------|--------------------|---------------|-----------|
+| `compose-ui` | writes or changes UI | Compose, `R.string`, `hiltViewModel()` | Compose Multiplatform, `Res.string`, `koinViewModel()`, iOS keyboard/insets |
+| `coroutines-flow` | works with ViewModels, Flow, async code | shared | shared |
+| `testing` | writes, fixes or runs tests | JUnit, Turbine, Truth, MockWebServer, Robolectric | `commonTest`, fakes, MockEngine, `runComposeUiTest`, Koin `verify()` |
+| `networking` | touches APIs, DTOs, auth | Retrofit + OkHttp | Ktor |
+| `local-data` | touches database, cache, preferences | Room + DataStore | SQLDelight + DataStore KMP |
+| `dependency-injection` | adds classes, modules, ViewModels | Hilt | Koin |
+| `navigation` | adds screens, routes, deep links | shared | shared |
+| `debugging` | investigates a crash or bug (`/fix-bug`) | + `last-crash.sh` (logcat crash grabber) | + `ios-recent-logs.sh` (simulator logs, Kotlin/Native crashes) |
+| `gradle-build` | edits Gradle files / version catalog | shared | shared |
+| `performance` | fixes jank, slow lists, startup, memory | shared | shared |
+| `security-privacy` | touches tokens, secrets, permissions, logging | shared (Keystore) | shared (+ Keychain) |
+| `kmp-platform` | writes platform code, `expect`/`actual`, Swift | — | KMP only |
+| `token-saver` | big tasks, or when you ask to save tokens | shared | shared |
+
+- You can also call one directly: *"use the performance skill on the feed screen"*.
+- Skills point to the exact section in `docs/` instead of copying it, so docs stay the single source of truth.
+- Add your own: create `.claude/skills/<name>/SKILL.md` with `name` + a precise `description` (when to use it).
 
 ---
 

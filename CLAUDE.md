@@ -35,9 +35,10 @@ This file is loaded every session — it holds only the essentials. Details live
 - **Locate before reading:** Grep/Glob first, then read only the needed line range. Don't re-read unchanged files.
 - **Builds always via** `scripts/quiet-build.sh ./gradlew <task>` — narrowest task first (one module / one test class /
   compile-only), full `assembleDebug` once at the end. Grep the saved log only if the summary isn't enough.
-- **Docs:** read only the section you need (grep its heading). Read on demand: `DOS_AND_DONTS.md` (writing/reviewing
-  code), `UI_COMPONENTS.md` (UI), `DEPENDENCY_INJECTION.md` (Hilt), `SECURE_STORAGE.md` (auth/tokens),
-  `TESTING.md` (tests), `CODING_STANDARDS.md` (full standards).
+- **Skills load the right know-how automatically** (`.claude/skills/`): `compose-ui`, `coroutines-flow`, `testing`,
+  `networking`, `local-data`, `dependency-injection`, `navigation`, `debugging`, `gradle-build`, `performance`,
+  `security-privacy`, `token-saver`. They point to doc sections — read only the section you need (grep its heading),
+  not whole docs.
 - **Subagents only for large, separable work**; small tasks are done directly. Brief them tightly; ask for conclusions.
 - **Model by complexity:** commands and agents carry their own `model:`. For hard bugs, escalate to
   `root-cause-analyst` (Opus) only after a focused Sonnet attempt fails.
