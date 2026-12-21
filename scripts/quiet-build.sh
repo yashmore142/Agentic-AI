@@ -18,8 +18,14 @@ mkdir -p "$log_dir"
 log="$log_dir/build-$(date +%Y%m%d-%H%M%S).log"
 ls -1t "$log_dir"/build-*.log 2>/dev/null | tail -n +21 | xargs rm -f 2>/dev/null   # keep last 20 logs
 
+cmd=("$@")
+# Plain console for Gradle: no progress/ANSI noise in the log.
+case "$(basename "$1")" in
+  gradlew|gradle) printf '%s\n' "$@" | grep -q -- '--console' || cmd+=(--console=plain) ;;
+esac
+
 start=$(date +%s)
-"$@" > "$log" 2>&1
+"${cmd[@]}" > "$log" 2>&1
 status=$?
 dur=$(( $(date +%s) - start ))
 
