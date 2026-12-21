@@ -27,6 +27,7 @@ AgenticAi/
     ├── hooks/protect-secrets.sh  # Blocks edits to local.properties, keystores, .env, google-services.json
     ├── hooks/lessons-on-stop.sh        # After a build/test failure → Claude records a lesson in docs/LESSONS.md
     ├── hooks/lessons-on-correction.sh  # When you correct Claude → it records the rule
+    ├── hooks/format-kotlin.sh    # After each Edit/Write of a .kt/.kts file → ktlint --format; unfixable issues go back to Claude
     ├── commands/                 # Slash commands  (/new-feature, /review, …)
     └── agents/                   # Specialist subagents (architect, UI, tests, reviewer, build doctor)
 scripts/install-claude-kit.sh     # Copies this whole setup into another project (renames package/app)
@@ -166,7 +167,7 @@ lines in your diffs. Details and format: top of `docs/LESSONS.md` and the README
 ## 8. Extending the setup
 - **New command**: add `.claude/commands/<name>.md` with frontmatter `description` + `argument-hint`; use `$ARGUMENTS` in the body.
 - **New agent**: `/agents` → create, or add `.claude/agents/<name>.md` with `name`, `description`, `tools`.
-- **New hook** (e.g. auto-format after edits once Spotless exists): `/hooks` or edit `.claude/settings.json`.
-  Example `PostToolUse` hook command: `./gradlew spotlessApply -q` (slow on big projects — consider a `Stop` hook instead).
+- **New hook:** `/hooks` or edit `.claude/settings.json`. Per-file hooks must stay fast (<2s): e.g. `format-kotlin.sh` runs the
+  ktlint binary (`brew install ktlint`, style from `.editorconfig`) instead of `./gradlew spotlessApply` (10s+).
 - **MCP servers** (optional): connect GitHub, Figma, Jira etc. with `claude mcp add …` so Claude can read issues and designs directly.
 - Personal preferences (e.g. extra allowed commands) go in `.claude/settings.local.json`, not the shared file.

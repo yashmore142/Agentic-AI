@@ -118,6 +118,7 @@ git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
 │   ├── hooks/protect-secrets.sh       # Blocks AI edits to local.properties, keystores, .env, google-services.json
 │   ├── hooks/lessons-on-stop.sh       # After a build/test failure is fixed → Claude records a lesson
 │   ├── hooks/lessons-on-correction.sh # When you correct Claude → it records the rule
+│   ├── hooks/format-kotlin.sh         # Auto-formats each edited .kt/.kts file with ktlint (needs `brew install ktlint`)
 │   ├── commands/                      # 15 slash commands (/setup-architecture, /new-feature, /review …), each with its model
 │   ├── agents/                        # 6 specialist agents (architect, root-cause analyst, UI, tests, reviewer, build doctor)
 │   └── skills/                        # 12 auto-loading skills (compose-ui, testing, networking, debugging, token-saver …)
@@ -388,7 +389,7 @@ every new session follows every past lesson. Nobody has to run a command — it 
 
 | Trigger | How | What happens |
 |---------|-----|--------------|
-| A build or test failed and Claude fixed it | `Stop` hook (`lessons-on-stop.sh`) scans the session for `BUILD FAILED`, Kotlin errors, failed tests, lint errors | Before finishing, Claude adds a lesson if the root cause was non-obvious (skips typos). Fires once per new failure, never loops |
+| A build or test failed and Claude fixed it | `Stop` hook (`lessons-on-stop.sh`) scans the output of build commands it ran (`quiet-build.sh`, `./gradlew`, `xcodebuild`) for `BUILD FAILED`, Kotlin errors, failed tests, lint errors | Before finishing, Claude adds a lesson if the root cause was non-obvious (skips typos). Fires once per new failure, never loops |
 | You correct Claude ("wrong", "don't use…", "use X instead", "why did you…") | `UserPromptSubmit` hook (`lessons-on-correction.sh`) | Claude records the rule/preference if it is reusable |
 | Claude discovers surprising behaviour, or you say "remember this" | Rule in `CLAUDE.md` | Claude adds the lesson |
 

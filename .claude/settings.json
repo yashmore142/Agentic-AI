@@ -18,7 +18,22 @@
       "Bash(find:*)",
       "Bash(grep:*)",
       "Bash(cat:*)",
-      "Bash(.claude/skills/debugging/scripts/last-crash.sh:*)"
+      "Bash(.claude/skills/debugging/scripts/last-crash.sh:*)",
+      "Bash(git show:*)",
+      "Bash(git stash list)",
+      "Bash(git status:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(sed -n:*)",
+      "Bash(jq:*)",
+      "Bash(rg:*)",
+      "Bash(ktlint:*)",
+      "Bash(adb shell dumpsys:*)",
+      "Bash(adb exec-out screencap:*)",
+      "Bash(adb shell uiautomator dump:*)",
+      "Bash(adb shell screencap:*)",
+      "Bash(adb pull /sdcard/:*)"
     ],
     "ask": [
       "Bash(git commit:*)",
@@ -65,6 +80,18 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-secrets.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format-kotlin.sh",
+            "timeout": 30
           }
         ]
       }

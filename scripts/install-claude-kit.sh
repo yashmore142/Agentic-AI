@@ -98,6 +98,8 @@ FILES=(
   .claude/hooks/protect-secrets.sh
   .claude/hooks/lessons-on-stop.sh
   .claude/hooks/lessons-on-correction.sh
+  .claude/hooks/format-kotlin.sh
+  .editorconfig
   scripts/install-claude-kit.sh
   scripts/quiet-build.sh
 )

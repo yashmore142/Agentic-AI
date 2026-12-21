@@ -10,11 +10,23 @@ transcript="$(printf '%s' "$input" | jq -r '.transcript_path // empty')"
 session="$(printf '%s' "$input" | jq -r '.session_id // "unknown"')"
 [ -z "$transcript" ] || [ ! -f "$transcript" ] && exit 0
 
-# Failure signals from Gradle / Kotlin / tests / lint
-# Only scan tool RESULTS (real command output) — not commands or file contents Claude wrote.
-count="$(grep '"tool_result"' "$transcript" 2>/dev/null \
-  | grep -v '"tool_use"' \
-  | grep -cE 'BUILD FAILED|FAILURE: Build failed|e: file://|tests completed, [0-9]+ failed|Execution failed for task|Lint found [0-9]+ errors|\*\* BUILD FAILED \*\*|ld: error|Compilation failed|error: linker command failed' || true)"
+# Failure signals from Gradle / Kotlin / tests / lint.
+# Only count output of Bash commands that RUN a build tool (gradlew, quiet-build.sh, xcodebuild, ...) — not Edit/Write results
+# (they contain whole file contents) and not commands that merely print files or old logs.
+pattern='BUILD FAILED|FAILURE: Build failed|e: file://|tests completed, [0-9]+ failed|Execution failed for task|Lint found [0-9]+ errors|ld: error|Compilation failed|error: linker command failed'
+count="$(jq -s --arg re "$pattern" '
+  ([ .[] | select(.type == "assistant") | .message.content[]?
+     | select(type == "object" and .type == "tool_use" and .name == "Bash")
+     | {key: .id, value: (.input.command // "")} ] | from_entries) as $cmds
+  | [ .[] | select(.type == "user") | .message.content[]?
+      | select(type == "object" and .type == "tool_result")
+      | {cmd: $cmds[.tool_use_id],
+         out: (if (.content | type) == "string" then .content
+               else ([.content[]? | .text? // empty] | join("\n")) end)}
+      | select(.cmd != null)
+      | select(.cmd | test("(quiet-build\\.sh|gradlew)\\s+[^;|&\\s]|xcodebuild\\s+-"))
+      | select(.out | test($re)) ]
+  | length' "$transcript" 2>/dev/null || echo 0)"
 count="${count:-0}"
 
 state_dir="${CLAUDE_PROJECT_DIR:-.}/.claude/state"
