@@ -60,6 +60,21 @@ Package `.claude/commands`, `.claude/agents` and the hook as a Claude Code plugi
 (a "marketplace"); teammates install it with `/plugin`. Use this once the kit is stable and shared across
 many teams. Ask Claude: *"turn this .claude folder into a Claude Code plugin with a marketplace.json"*.
 
+## Option 5 — Gradle plugin (`claude-kit-plugin/`)
+
+A standalone Gradle build that bundles the kit and runs `install-claude-kit.sh` from a Gradle task.
+To use it without publishing, add this inside `pluginManagement { }` in the target's `settings.gradle.kts`:
+```kotlin
+includeBuild("/path/to/this-repo/claude-kit-plugin")
+```
+Then in the target's root `build.gradle.kts` (add `version "x.y.z"` once the plugin is published):
+```kotlin
+plugins { id("io.github.yashmore142.claude-kit") }
+claudeKit { variant.set("android") } // or "kmp"; omit to auto-detect
+```
+Run `./gradlew installClaudeKit`. Commit first: a second run overwrites the `*.bak` backups of the first.
+To release: raise `version` in `claude-kit-plugin/build.gradle.kts`, then run `../gradlew publishPlugins` there.
+
 ## What to customise per project
 | File | Change |
 |------|--------|
