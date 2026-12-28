@@ -81,6 +81,7 @@ git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
 - [Prerequisites](#prerequisites)
 - [Use it in this project](#use-it-in-this-project)
 - [Use it in another project](#use-it-in-another-project)
+- [Install with Gradle](#install-with-gradle)
 - [Use it in an existing app](#use-it-in-an-existing-app)
 - [Kotlin Multiplatform / Compose Multiplatform (KMP/CMP)](#kotlin-multiplatform--compose-multiplatform-kmpcmp)
 - [Keep projects up to date](#keep-projects-up-to-date)
@@ -124,6 +125,7 @@ git clone https://github.com/yashmore142/Agentic-AI.git ~/android-claude-kit
 │   └── skills/                        # 12 auto-loading skills (compose-ui, testing, networking, debugging, token-saver …)
 ├── variants/kmp/                      # KMP/CMP overrides (Koin, Ktor, SQLDelight, Keychain, iOS agent)
 ├── scripts/quiet-build.sh             # Build wrapper: full log to file, only errors/summary to Claude (saves tokens)
+├── claude-kit-plugin/                 # Gradle plugin that installs the kit (./gradlew installClaudeKit)
 └── scripts/install-claude-kit.sh      # Installs the kit into another project (auto-detects Android vs KMP)
 ```
 
@@ -205,6 +207,34 @@ claude
 /plan-feature login with email + password, POST /auth/login → {token, user}
 /new-feature login
 ```
+
+---
+
+## Install with Gradle
+
+Instead of cloning the kit and running the script, you can install it with a Gradle plugin.
+
+> **Status:** version `1.0.0` is waiting for approval on the Gradle Plugin Portal. Until it is approved, use the
+> install script above.
+
+1. **Commit your project first.** Existing files are backed up as `*.bak`, but a second run overwrites those backups.
+2. Add the plugin to the **root** `build.gradle.kts`:
+   ```kotlin
+   plugins {
+       id("io.github.yashmore142.claude-kit") version "1.0.0"
+   }
+
+   claudeKit {
+       variant.set("android") // or "kmp"; leave this block out to auto-detect
+   }
+   ```
+3. Run the installer:
+   ```bash
+   ./gradlew installClaudeKit
+   ```
+
+It only runs when you call it, never as part of a normal build. To update the kit, raise the plugin version and run the
+task again. Your `docs/LESSONS.md` is never overwritten. On Windows, `bash` (Git Bash or WSL) must be on the `PATH`.
 
 ---
 
