@@ -21,6 +21,10 @@ Things we learned the hard way while building this app. **Loaded into every Clau
 ---
 
 ## Build & Gradle
+- **2026-12-28 — Publish keys go in `~/.gradle/gradle.properties`.** `publishPlugins` failed with "Missing publishing
+  keys" → they were in the root `gradle.properties`, which is tracked by Git and not read by the standalone
+  `claude-kit-plugin/` build → keep credentials only in the home-folder file. (`claude-kit-plugin/build.gradle.kts`)
+
 <!-- e.g. - **2026-11-27 — KSP must match Kotlin.** Hilt failed with "unsupported metadata" → KSP 2.1 with Kotlin 2.2 → always pick the KSP release whose prefix equals the Kotlin version. (`gradle/libs.versions.toml`) -->
 
 ## Architecture & DI
