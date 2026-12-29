@@ -4,20 +4,21 @@ plugins {
 }
 
 group = "io.github.yashmore142"
-version = "1.0.0"
+version = "1.0.1"
 
 kotlin {
     jvmToolchain(17)
 }
 
 gradlePlugin {
-    website.set("https://github.com/yashmore142/Agentic-AI")
+    website.set("https://github.com/yashmore142/Agentic-AI#install-with-gradle")
     vcsUrl.set("https://github.com/yashmore142/Agentic-AI.git")
     plugins.create("claudeKit") {
         id = "io.github.yashmore142.claude-kit"
         implementationClass = "io.github.yashmore142.claudekit.ClaudeKitPlugin"
         displayName = "Claude Kit for Android and KMP"
-        description = "Installs Claude Code rules, skills, agents and docs into an Android or KMP project"
+        description = "Installs a Claude Code setup (rules, skills, agents, commands and docs) into an Android or " +
+            "Kotlin Multiplatform project. Run ./gradlew installClaudeKit after applying the plugin."
         tags.set(listOf("android", "kmp", "claude"))
     }
 }
