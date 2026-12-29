@@ -213,9 +213,7 @@ claude
 ## Install with Gradle
 
 Instead of cloning the kit and running the script, you can install it with a Gradle plugin.
-
-> **Status:** version `1.0.0` is waiting for approval on the Gradle Plugin Portal. Until it is approved, use the
-> install script above.
+It is published on the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.yashmore142.claude-kit).
 
 1. **Commit your project first.** Existing files are backed up as `*.bak`, but a second run overwrites those backups.
 2. Add the plugin to the **root** `build.gradle.kts`:
