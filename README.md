@@ -219,7 +219,7 @@ It is published on the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/
 2. Add the plugin to the **root** `build.gradle.kts`:
    ```kotlin
    plugins {
-       id("io.github.yashmore142.claude-kit") version "1.0.0"
+       id("io.github.yashmore142.claude-kit") version "1.0.1"
    }
 
    claudeKit {
